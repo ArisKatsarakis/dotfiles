@@ -1,6 +1,7 @@
 local home = os.getenv("HOME")
 local javaBin = '/opt/homebrew/Cellar/openjdk/25.0.2/bin/java'
 local jdtls = require("jdtls")
+local capabilities = require("cmp_nvim_lsp").default_capabilities()
 
 -- File types that signify a Java project's root directory. This will be
 -- used by eclipse to determine what constitutes a workspace
@@ -37,6 +38,7 @@ local config = {
                 debounce_text_changes = 80,
         },
         on_attach = on_attach, -- We pass our on_attach keybindings to the configuration map
+        capabilities = capabilities, -- Advertise nvim-cmp's completion capabilities to jdtls
         root_dir = root_dir,   -- Set the root directory to our found root_marker
         -- Here you can configure eclipse.jdt.ls specific settings
         -- These are defined by the eclipse.jdt.ls project and will be passed to eclipse when starting.

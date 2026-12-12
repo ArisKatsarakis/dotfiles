@@ -98,11 +98,31 @@ return {
 			capabilities = capabilities,
 			-- Blade template support
 			filetypes = { "php", "blade" },
+			on_init = function(client)
+				-- v0.1.0 advertises definitionProvider/hoverProvider globally even
+				-- though it only resolves Laravel helper calls (route/view/config/env);
+				-- for everything else it replies null. Since it has no way to scope
+				-- this server-side, disable it client-side so definition/hover
+				-- requests aren't stalled waiting on it and fall through to
+				-- intelephense cleanly.
+				client.server_capabilities.definitionProvider = false
+				client.server_capabilities.hoverProvider = false
+			end,
 		})
 
 		vim.lsp.config("intelephense", {
 			capabilities = capabilities,
 			filetypes = { "php" },
+			init_options = {
+				storagePath = vim.fn.stdpath("cache") .. "/intelephense",
+			},
+			settings = {
+				intelephense = {
+					files = {
+						maxSize = 5000000,
+					},
+				},
+			},
 		})
 
 		-- Config lsp servers here
@@ -112,12 +132,12 @@ return {
 			"ts_ls",
 			"emmet_ls",
 			-- "gopls",
-			-- "html",
-			-- "cssls",
-			-- "clangd",
+			"html",
+			"cssls",
+			"clangd",
 			"intelephense",
 			"laravel_ls",
-			-- "tailwindcss",
+			"tailwindcss",
 			"angularls",
 		})
 
@@ -144,62 +164,26 @@ return {
 			end,
 		})
 
-		-- vim.lsp.config("tailwindcss", {
-		-- 	capabilities = capabilities,
-		-- 	cmd = { "tailwindcss-language-server", "--stdio" },
-		-- 	filetypes = {
-		-- 		"aspnetcorerazor",
-		-- 		"astro",
-		-- 		"astro-markdown",
-		-- 		"blade",
-		-- 		"clojure",
-		-- 		"django-html",
-		-- 		"htmldjango",
-		-- 		"edge",
-		-- 		"eelixir",
-		-- 		"elixir",
-		-- 		"ejs",
-		-- 		"erb",
-		-- 		"eruby",
-		-- 		"gohtml",
-		-- 		"gohtmltmpl",
-		-- 		"haml",
-		-- 		"handlebars",
-		-- 		"hbs",
-		-- 		"html",
-		-- 		"htmlangular",
-		-- 		"html-eex",
-		-- 		"heex",
-		-- 		"jade",
-		-- 		"leaf",
-		-- 		"liquid",
-		-- 		"markdown",
-		-- 		"mdx",
-		-- 		"mustache",
-		-- 		"njk",
-		-- 		"nunjucks",
-		-- 		"php",
-		-- 		"razor",
-		-- 		"slim",
-		-- 		"twig",
-		-- 		"css",
-		-- 		"less",
-		-- 		"postcss",
-		-- 		"sass",
-		-- 		"scss",
-		-- 		"stylus",
-		-- 		"sugarss",
-		-- 		"javascript",
-		-- 		"javascriptreact",
-		-- 		"reason",
-		-- 		"rescript",
-		-- 		"typescript",
-		-- 		"typescriptreact",
-		-- 		"vue",
-		-- 		"svelte",
-		-- 		"templ",
-		-- 	},
-		-- })
+		vim.lsp.config("tailwindcss", {
+			capabilities = capabilities,
+			cmd = { "tailwindcss-language-server", "--stdio" },
+			filetypes = {
+				"blade",
+				"gohtml",
+				"gohtmltmpl",
+				"html",
+				"htmlangular",
+				"php",
+				"css",
+				"sass",
+				"scss",
+				"javascript",
+				"javascriptreact",
+				"rescript",
+				"typescript",
+				"typescriptreact",
+			},
+		})
 		vim.lsp.config("lua_ls", {
 			capabilities = capabilities,
 			settings = {
@@ -248,10 +232,47 @@ return {
 		-- vim.lsp.config("gopls", { capabilities = capabilities })
 		-- vim.lsp.config("html", { capabilities = capabilities })
 		-- vim.lsp.config("cssls", { capabilities = capabilities })
-		-- vim.lsp.config("clangd", {
-		-- 	cmd = { "clangd", "--background-index", "--clang-tidy", "--log=verbose" },
-		-- 	{ capabilities = capabilities },
-		-- })
+		-- clangd: C/C++
+		-- Uses Apple's clangd (Xcode toolchain): it finds the macOS SDK headers with no
+		-- extra setup and matches the Apple clang that builds the code. Don't install
+		-- clangd through Mason: its binary would shadow this one on Neovim's PATH and
+		-- can't find <stdio.h> without a compile_commands.json.
+		-- Project flags (-Iinclude, -std=...) come from compile_commands.json or
+		-- compile_flags.txt in the project root.
+		vim.lsp.config("clangd", {
+			capabilities = capabilities,
+			cmd = {
+				"/usr/bin/clangd",
+				"--background-index", -- index the whole project, cached in .cache/clangd/
+				"--background-index-priority=low", -- keep indexing from slowing down editing
+				"--pch-storage=memory", -- faster reparses, a bit more RAM
+				"--clang-tidy", -- clang-tidy diagnostics (reads .clang-tidy)
+				"--completion-style=detailed", -- one completion item per overload
+				"--header-insertion=iwyu", -- add the right #include when accepting a completion
+				"--header-insertion-decorators", -- mark completions that will add an #include
+				"--function-arg-placeholders=1", -- completions fill in parameter placeholders
+				"--fallback-style=llvm", -- format style when there's no .clang-format
+				"--query-driver=/usr/bin/cc,/usr/bin/clang,/usr/bin/clang++,/opt/homebrew/bin/*",
+			},
+			init_options = {
+				clangdFileStatus = true, -- report parsing/indexing progress
+			},
+		})
+
+		vim.api.nvim_create_autocmd("LspAttach", {
+			group = vim.api.nvim_create_augroup("UserClangdKeymaps", {}),
+			callback = function(ev)
+				local client = vim.lsp.get_client_by_id(ev.data.client_id)
+				if not client or client.name ~= "clangd" then
+					return
+				end
+				vim.keymap.set("n", "<leader>o", "<cmd>LspClangdSwitchSourceHeader<CR>", {
+					buffer = ev.buf,
+					silent = true,
+					desc = "Switch between source and header",
+				})
+			end,
+		})
 		--
 		-- --
 		--

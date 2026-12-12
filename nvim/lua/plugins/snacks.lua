@@ -24,6 +24,9 @@ return {
 		scroll = { enabled = true },
 		statuscolumn = { enabled = true },
 		words = { enabled = true },
+		scratch = {},
+		gitbrowse = {},
+		toggle = {},
 	},
 	keys = {
 		{
@@ -89,6 +92,56 @@ return {
 			function()
 				Snacks.explorer.reveal()
 			end,
+		},
+		{
+			"<leader>gB",
+			function()
+				Snacks.gitbrowse()
+			end,
+			desc = "Git Browse",
+			mode = { "n", "v" },
+		},
+		{
+			"<leader>ud",
+			function()
+				Snacks.toggle.diagnostics():toggle()
+			end,
+			desc = "Toggle Diagnostics",
+		},
+		{
+			"<leader>ul",
+			function()
+				Snacks.toggle.line_number():toggle()
+			end,
+			desc = "Toggle Line Numbers",
+		},
+		{
+			"<leader>ui",
+			function()
+				Snacks.toggle.inlay_hints():toggle()
+			end,
+			desc = "Toggle Inlay Hints",
+		},
+		{
+			"<leader>ut",
+			function()
+				Snacks.toggle.treesitter():toggle()
+			end,
+			desc = "Toggle Treesitter Highlight",
+		},
+		{
+			"<leader>uw",
+			function()
+				Snacks.toggle.option("wrap"):toggle()
+			end,
+			desc = "Toggle Wrap",
+		},
+		{
+			"<leader>us",
+			function()
+				Snacks.toggle.option("spell"):toggle()
+			end,
+			desc = "Toggle Spell",
 		},
 	},
 }

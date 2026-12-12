@@ -15,6 +15,14 @@ return {
 			php = { "phpcs" },
 		}
 
+		-- Use PSR12 as default standard; project-level phpcs.xml takes precedence automatically
+		lint.linters.phpcs.args = {
+			"--standard=PSR12",
+			"--report=json",
+			"-q",
+			"-",
+		}
+
 		eslint.args = {
 			"--no-warn-ignored",
 			"--format",

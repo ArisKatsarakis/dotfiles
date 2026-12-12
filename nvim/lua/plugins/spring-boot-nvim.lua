@@ -10,6 +10,5 @@ return {
         vim.keymap.set('n', '<leader>jc', springboot_nvim.generate_class, {desc = "Java Create Class"})
         vim.keymap.set('n', '<leader>ji', springboot_nvim.generate_interface, {desc = "Java Create Interface"})
         vim.keymap.set('n', '<leader>je', springboot_nvim.generate_enum, {desc = "Java Create Enum"})
-        springboot_nvim.setup({})
     end
 }

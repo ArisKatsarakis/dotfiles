@@ -37,27 +37,35 @@ return {
 				lua = { "stylua" },
 				java = { "google-java-format" },
 				php = { "pint" },
+				blade = { "blade-formatter" },
+				-- .h files open as cpp, so map both; clang-format reads the project's .clang-format
+				c = { "clang-format" },
+				cpp = { "clang-format" },
 			},
-			-- format_on_save = {
-			-- 	-- lsp_fallback = true,
-			-- 	-- async = false,
-			-- 	-- timeout_ms = 1000,
-			-- },
+			format_on_save = function(bufnr)
+				local ft = vim.bo[bufnr].filetype
+				if ft == "php" or ft == "blade" then
+					return { timeout_ms = 5000, lsp_fallback = false }
+				end
+				if ft == "c" or ft == "cpp" then
+					return { timeout_ms = 5000, lsp_fallback = false }
+				end
+			end,
 		})
+
 		conform.formatters["pint"] = {
 			command = function()
 				local local_bin = vim.fn.getcwd() .. "/vendor/bin/pint"
 				return vim.fn.executable(local_bin) == 1 and local_bin or "pint"
 			end,
-            timeout_ms = 1999999,
-
-			args = {
-				"--no-interaction",
-				"--config",
-				"pint.json", -- optional: remove if you don't have pint.json
-				"$FILENAME",
-			},
-
+			timeout_ms = 1999999,
+			args = function(_, ctx)
+				local config_path = vim.fn.getcwd() .. "/pint.json"
+				if vim.fn.filereadable(config_path) == 1 then
+					return { "--no-interaction", "--config", config_path, "$FILENAME" }
+				end
+				return { "--no-interaction", "--preset", "psr12", "$FILENAME" }
+			end,
 			stdin = false,
 		}
 
