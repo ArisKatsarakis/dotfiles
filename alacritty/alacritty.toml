@@ -1,18 +1,75 @@
 general.live_config_reload= true
 
 general.import = [
-    "/Users/diaolos/.config/alacritty/themes/themes/catppuccin_frappe.toml"
+    "/Users/diaolos/.config/alacritty/themes/themes/monokai_pro.toml"
 ]
+
+
+[font]
+size = 19.0
+
+[font.normal]
+family = "SpaceMono Nerd Font"
+# [font.normal]
+# family = 'Hack Nerd Font Propo'
+# style = 'Regular'
+
+[cursor.style]
+shape = "Block"
+blinking = "Always"      # "Never", "Off", "On", or "Always"
 
 [window]
 decorations = "buttonless"
-dynamic_padding = false
-opacity = 1.0
-blur = false
+padding = { x = 8, y = 8 }   # kitty: window_margin_width 8
+dynamic_padding = true
+opacity = 0.9                # 0.0 (fully transparent) – 1.0 (opaque)
 
-[font]
-size = 22.0
+# ── Ryoku dark palette ──────────────────────────────────────────────
+[colors.primary]
+background = "#16110b"
+foreground = "#e6dccb"
 
-[font.normal]
-family = 'Hack Nerd Font Propo'
-style = 'Regular'
+[colors.cursor]
+cursor = "#e2342a"
+text   = "#16110b"
+
+[colors.selection]
+background = "#2a2118"
+text       = "#f3ede1"
+
+[colors.hints.start]
+foreground = "#16110b"
+background = "#e2342a"   # kitty: url_color
+
+[colors.hints.end]
+foreground = "#16110b"
+background = "#d9a441"
+
+[colors.search.matches]
+foreground = "#16110b"
+background = "#d9a441"
+
+[colors.search.focused_match]
+foreground = "#16110b"
+background = "#e2342a"
+
+[colors.normal]
+black   = "#16110b"
+red     = "#e2342a"
+green   = "#88A57D"
+yellow  = "#d9a441"
+blue    = "#6E8FB3"
+magenta = "#9F89AE"
+cyan    = "#73C1CF"
+white   = "#e6dccb"
+
+[colors.bright]
+black   = "#5c5249"
+red     = "#e83b30"
+green   = "#A3C293"
+yellow  = "#e8b74e"
+blue    = "#8AA9CC"
+magenta = "#B9A3C7"
+cyan    = "#93D4E0"
+white   = "#f3ede1"
+
