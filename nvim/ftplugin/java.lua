@@ -1,5 +1,6 @@
 local home = os.getenv("HOME")
-local javaBin = '/opt/homebrew/Cellar/openjdk/25.0.2/bin/java'
+-- Use the stable Homebrew symlink so `brew upgrade openjdk` doesn't break this path
+local javaBin = '/opt/homebrew/opt/openjdk/bin/java'
 local jdtls = require("jdtls")
 local capabilities = require("cmp_nvim_lsp").default_capabilities()
 
@@ -13,6 +14,26 @@ local root_dir = require("jdtls.setup").find_root(root_markers)
 -- This variable is used to configure eclipse to use the directory name of the
 -- current project found using the root_marker as the folder for project specific data.
 local workspace_folder = home .. "/.local/share/eclipse/" .. vim.fn.fnamemodify(root_dir, ":p:h:t")
+
+-- java-debug and vscode-java-test bundles (installed via Mason) let jdtls act as a DAP server.
+-- These two jars are launched separately by the test runner and must not be loaded as bundles.
+local mason_packages = home .. "/.local/share/nvim/mason/packages"
+local excluded_test_jars = {
+        "com.microsoft.java.test.runner-jar-with-dependencies.jar",
+        "jacocoagent.jar",
+}
+
+local function debug_bundles()
+        local debug_jars = vim.fn.glob(mason_packages .. "/java-debug-adapter/extension/server/com.microsoft.java.debug.plugin-*.jar", true, true)
+        local test_jars = vim.tbl_filter(function(jar)
+                return not vim.tbl_contains(excluded_test_jars, vim.fn.fnamemodify(jar, ":t"))
+        end, vim.fn.glob(mason_packages .. "/java-test/extension/server/*.jar", true, true))
+
+        if #debug_jars == 0 then
+                vim.notify("java-debug-adapter not found, run :MasonInstall java-debug-adapter java-test", vim.log.levels.WARN)
+        end
+        return vim.list_extend(debug_jars, test_jars)
+end
 
 -- Helper function for creating keymaps
 function nnoremap(rhs, lhs, bufopts, desc)
@@ -31,6 +52,9 @@ local on_attach = function(client, bufnr)
         -- Java extensions provided by jdtls
         nnoremap("<space>ev", jdtls.extract_variable, bufopts, "Extract variable")
         nnoremap("<space>ec", jdtls.extract_constant, bufopts, "Extract constant")
+        -- Debugging tests (requires the java-test bundle)
+        nnoremap("<leader>jt", jdtls.test_nearest_method, bufopts, "Debug nearest test method")
+        nnoremap("<leader>jT", jdtls.test_class, bufopts, "Debug test class")
 end
 
 local config = {
@@ -40,6 +64,11 @@ local config = {
         on_attach = on_attach, -- We pass our on_attach keybindings to the configuration map
         capabilities = capabilities, -- Advertise nvim-cmp's completion capabilities to jdtls
         root_dir = root_dir,   -- Set the root directory to our found root_marker
+        init_options = {
+                bundles = debug_bundles(),
+        },
+        -- nvim-jdtls registers the java DAP adapter and main-class configs automatically once the bundles load
+        dap = { hotcodereplace = "auto" },
         -- Here you can configure eclipse.jdt.ls specific settings
         -- These are defined by the eclipse.jdt.ls project and will be passed to eclipse when starting.
         -- See https://github.com/eclipse/eclipse.jdt.ls/wiki/Running-the-JAVA-LS-server-from-the-command-line#initialize-request

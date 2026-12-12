@@ -2,6 +2,9 @@ return {
   "coder/claudecode.nvim",
   dependencies = { "folke/snacks.nvim" },
   config = true,
+  opts = {
+    env = { CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN = "1" },
+  },
   cmd = {
     "ClaudeCode", "ClaudeCodeFocus", "ClaudeCodeSelectModel",
     "ClaudeCodeAdd", "ClaudeCodeSend", "ClaudeCodeTreeAdd",

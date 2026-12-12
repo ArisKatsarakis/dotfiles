@@ -41,9 +41,14 @@ return {
 				-- .h files open as cpp, so map both; clang-format reads the project's .clang-format
 				c = { "clang-format" },
 				cpp = { "clang-format" },
+				-- goimports = gofmt + adds/removes imports
+				go = { "goimports" },
 			},
 			format_on_save = function(bufnr)
 				local ft = vim.bo[bufnr].filetype
+				if ft == "go" then
+					return { timeout_ms = 3000, lsp_fallback = false }
+				end
 				if ft == "php" or ft == "blade" then
 					return { timeout_ms = 5000, lsp_fallback = false }
 				end

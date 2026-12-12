@@ -6,6 +6,7 @@ return {
 	config = function()
 		require("monokai-pro").setup({
 			filter = "spectrum", -- classic | octagon | pro | machine | ristretto | spectrum
+			transparent_background = true,
 		})
 		vim.cmd.colorscheme("monokai-pro")
 	end,

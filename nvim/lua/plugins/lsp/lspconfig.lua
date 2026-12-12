@@ -125,13 +125,31 @@ return {
 			},
 		})
 
+		-- gopls: Go
+		vim.lsp.config("gopls", {
+			capabilities = capabilities,
+			settings = {
+				gopls = {
+					completeUnimported = true, -- complete packages that aren't imported yet and add the import
+					usePlaceholders = true, -- completions fill in function parameters
+					staticcheck = true, -- extra diagnostics from staticcheck
+					analyses = {
+						unusedparams = true,
+						unusedwrite = true,
+						nilness = true,
+						shadow = true,
+					},
+				},
+			},
+		})
+
 		-- Config lsp servers here
 		-- lua_ls
 		vim.lsp.enable({
 			"lua_ls",
 			"ts_ls",
 			"emmet_ls",
-			-- "gopls",
+			"gopls",
 			"html",
 			"cssls",
 			"clangd",

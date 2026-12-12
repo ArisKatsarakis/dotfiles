@@ -13,6 +13,17 @@ return {
 			"css",
 			"markdown",
 			"markdown_inline",
+			"go",
+			"gomod",
+			"gosum",
+			"gowork",
+		})
+
+		vim.api.nvim_create_autocmd("FileType", {
+			group = vim.api.nvim_create_augroup("treesitter_highlight", { clear = true }),
+			callback = function(args)
+				pcall(vim.treesitter.start, args.buf)
+			end,
 		})
 	end,
 }

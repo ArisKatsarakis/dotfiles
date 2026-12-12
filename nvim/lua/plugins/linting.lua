@@ -13,6 +13,8 @@ return {
 			javascriptreact = { "eslint_d" },
 			typescriptreact = { "eslint_d" },
 			php = { "phpcs" },
+			-- reads the project's .golangci.yml
+			go = { "golangcilint" },
 		}
 
 		-- Use PSR12 as default standard; project-level phpcs.xml takes precedence automatically

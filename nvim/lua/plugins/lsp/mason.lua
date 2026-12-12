@@ -40,18 +40,23 @@ return {
 				"intelephense",
 				-- "tailwindcss",
 				"angularls",
+				"gopls",
 			},
 		})
 
 		mason_tool_installer.setup({
 			ensure_installed = {
 				"google-java-format",
+				"java-debug-adapter",
+				"java-test",
 				"prettier",
 				"stylua",
 				"eslint_d",
                 "pint",
                 "phpcs",
                 'blade-formatter',
+				"goimports",
+				"golangci-lint",
 			},
 			-- NOTE: mason BREAKING Change! Removed setup_handlers
 			-- moved lsp configuration settings back into lspconfig.lua file
